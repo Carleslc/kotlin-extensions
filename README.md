@@ -49,7 +49,7 @@ Add the following dependency to your `pom.xml`:
     <dependency>
         <groupId>me.carleslc</groupId>
         <artifactId>kotlin-extensions</artifactId>
-        <version>0.8.1</version>
+        <version>0.9</version>
     </dependency>
 </dependencies>
 ```
@@ -71,7 +71,7 @@ repositories {
 Add the following dependency to your `build.gradle`:
 ```groovy
 dependencies {
-    implementation 'me.carleslc:kotlin-extensions:0.8.1'
+    implementation 'me.carleslc:kotlin-extensions:0.9'
 }
 ```
 
@@ -83,7 +83,7 @@ repositories {
 }
 
 dependencies {
-    implementation("me.carleslc:kotlin-extensions:0.8.1")
+    implementation("me.carleslc:kotlin-extensions:0.9")
 }
 ```
 
@@ -370,8 +370,6 @@ Extensions for strings.
 concat("a", 1, true)                      // "a1true"
 joinWith(", ", "a", "b")                  // "a, b"
 ```
-
-> In version 0.8.x these extensions were in the `strings` package, so they were imported with `import strings.*`.
 
 ### Time
 `import me.carleslc.kotlinextensions.time.*`
