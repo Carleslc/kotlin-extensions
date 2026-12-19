@@ -107,8 +107,8 @@ class TimingExtensionsKtTest {
     fun `humanize with the short formatter`() {
         val formatter = TimeUnitFormatter.SHORT
 
-        assertEquals("1 d 2 h 3 m 4 s", Duration.ofDays(1).plusHours(2).plusMinutes(3).plusSeconds(4).humanize(formatter = formatter))
-        assertEquals("5 ms 6 us 7 ns", Duration.ofNanos(5_006_007).humanize(formatter = formatter))
+        assertEquals("1d 2h 3m 4s", Duration.ofDays(1).plusHours(2).plusMinutes(3).plusSeconds(4).humanize(formatter = formatter))
+        assertEquals("5ms 6us 7ns", Duration.ofNanos(5_006_007).humanize(formatter = formatter))
     }
 
     @Test
@@ -137,8 +137,17 @@ class TimingExtensionsKtTest {
             assertEquals("-1 $singular ", long.format(-1, unit))
             assertEquals("2 $plural ", long.format(2, unit))
             assertEquals("0 $plural ", long.formatLast(0.0, unit))
-            assertEquals("1 $shortName ", short.format(1, unit))
-            assertEquals("2 $shortName ", short.format(2, unit))
+            assertEquals("1$shortName ", short.format(1, unit))
+            assertEquals("2$shortName ", short.format(2, unit))
+            assertEquals("-1$shortName ", short.format(-1, unit))
         }
+    }
+
+    @Test
+    fun `TimeUnitFormatter with other names and separator`() {
+        val spanish = object : TimeUnitFormatter("día", "días", "hora", "horas", "minuto", "minutos", "segundo", "segundos",
+            "milisegundo", "milisegundos", "microsegundo", "microsegundos", "nanosegundo", "nanosegundos", separator = "\u00A0") {}
+
+        assertEquals("1\u00A0día 2\u00A0horas 1\u00A0minuto", Duration.ofDays(1).plusHours(2).plusMinutes(1).humanize(formatter = spanish))
     }
 }

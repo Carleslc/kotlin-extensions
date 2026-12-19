@@ -21,6 +21,7 @@ import java.util.concurrent.TimeUnit
  * @property microseconds name of several microseconds.
  * @property nanosecond name of one nanosecond.
  * @property nanoseconds name of several nanoseconds.
+ * @property separator text between each value and the name of its unit, a space by default.
  */
 open class TimeUnitFormatter protected constructor(val day: String,
                                                    val days: String = day,
@@ -35,22 +36,23 @@ open class TimeUnitFormatter protected constructor(val day: String,
                                                    val microsecond: String,
                                                    val microseconds: String = microsecond,
                                                    val nanosecond: String,
-                                                   val nanoseconds: String = nanosecond) {
+                                                   val nanoseconds: String = nanosecond,
+                                                   val separator: String = " ") {
 
     /**
      * Formatters available by default.
      */
     companion object Defaults {
-        /** Short names, like `1 h 2 m 5 s`. */
-        val SHORT by lazy { TimeUnitFormatter(day = "d", hour = "h", minute = "m", second = "s", millisecond = "ms", microsecond = "us", nanosecond = "ns") }
+        /** Short names next to their values, like `1h 2m 5s`. */
+        val SHORT by lazy { TimeUnitFormatter(day = "d", hour = "h", minute = "m", second = "s", millisecond = "ms", microsecond = "us", nanosecond = "ns", separator = "") }
         /** Long names in English, like `1 hour 2 minutes 5 seconds`. */
         val LONG by lazy { TimeUnitFormatter("day", "days", "hour", "hours", "minute", "minutes", "second", "seconds", "millisecond", "milliseconds", "microsecond", "microseconds", "nanosecond", "nanoseconds") }
     }
 
     /**
-     * Formats a [value] of a time [unit], followed by a space, like `"2 minutes "`.
+     * Formats a [value] of a time [unit], followed by a space, like `"2 minutes "` or `"2m "` with [SHORT].
      */
-    open fun format(value: Long, unit: TimeUnit) = "$value ${get(value, unit)} "
+    open fun format(value: Long, unit: TimeUnit) = "$value$separator${get(value, unit)} "
 
     /**
      * Formats the [value] of the last time [unit] that is shown, which may be rounded.

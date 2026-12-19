@@ -127,7 +127,7 @@ inline fun <T> measureAndPrint(limit: TimeUnit = TimeUnit.NANOSECONDS,
  *
  * ```kotlin
  * Duration.ofSeconds(3725).humanize()                                    // "1 hour 2 minutes 5 seconds"
- * Duration.ofSeconds(3725).humanize(formatter = TimeUnitFormatter.SHORT) // "1 h 2 m 5 s"
+ * Duration.ofSeconds(3725).humanize(formatter = TimeUnitFormatter.SHORT) // "1h 2m 5s"
  * Duration.ofMillis(1500).humanize(limit = TimeUnit.SECONDS)             // "2 seconds"
  * ```
  *
