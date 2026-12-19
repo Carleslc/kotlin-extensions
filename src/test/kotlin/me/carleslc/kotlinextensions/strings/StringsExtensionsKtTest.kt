@@ -103,17 +103,27 @@ class StringsExtensionsKtTest {
 
     @Test
     fun `pluralize and singularize with count`() {
-        // Cases from https://github.com/cesarferreira/kotlin-pluralizer/issues/7, which were not tested in #11
+        // Cases from https://github.com/cesarferreira/kotlin-pluralizer/issues/7 and /issues/9, which were not tested in #11.
+        // They are fixed in the kotlin-pluralizer commit used, but not in its 1.0.0 release.
         Assertions.assertEquals("tests", "test".pluralize(2))
         Assertions.assertEquals("tests", "tests".pluralize(2))
         Assertions.assertEquals("person", "person".pluralize(1))
         Assertions.assertEquals("people", "person".pluralize(2))
         Assertions.assertEquals("people", "person".pluralize(0))
+        Assertions.assertEquals("person", "person".pluralize(-1))
 
         Assertions.assertEquals("test", "tests".singularize(1))
         Assertions.assertEquals("person", "people".singularize(1))
         Assertions.assertEquals("person", "person".singularize(1))
         Assertions.assertEquals("people", "person".singularize(2))
+    }
+
+    @Test
+    fun `pluralize words ending in -ion`() {
+        // Cases from https://github.com/cesarferreira/kotlin-pluralizer/issues/4
+        Assertions.assertEquals("descriptions", "description".pluralize())
+        Assertions.assertEquals("collections", "collection".pluralize())
+        Assertions.assertEquals("versions", "version".pluralize())
     }
 
     @Test
