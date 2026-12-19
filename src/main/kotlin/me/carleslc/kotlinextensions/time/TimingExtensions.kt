@@ -17,35 +17,80 @@ private val NANO_MINUTE by lazy { 60 * NANO_SECOND }
 private val NANO_HOUR by lazy { 60 * NANO_MINUTE }
 private val NANO_DAY by lazy { 24 * NANO_HOUR }
 
+/**
+ * Current time in milliseconds since the Unix epoch, like [System.currentTimeMillis].
+ */
 inline fun millis() = System.currentTimeMillis()
 
+/**
+ * Current value of the most precise timer of the JVM, in nanoseconds, like [System.nanoTime].
+ *
+ * It is only useful to measure elapsed time, because it is not related to the clock time.
+ */
 inline fun nanos() = System.nanoTime()
 
+/**
+ * Durations between two moments.
+ */
 object Durations {
 
+    /**
+     * Duration from [start] to [end], both measured in the same [unit].
+     *
+     * ```kotlin
+     * Durations.between(1, 3, TimeUnit.SECONDS) // Duration.ofSeconds(2)
+     * ```
+     */
     fun between(start: Long, end: Long, unit: TimeUnit) = betweenNanos(unit.toNanos(start), unit.toNanos(end))
 
+    /**
+     * Duration from [start] to [end], both in nanoseconds.
+     */
     fun betweenNanos(start: Long, end: Long) = Duration.ofNanos(end - start)
 
+    /**
+     * Duration from [start] to [end], both in milliseconds.
+     */
     fun betweenMillis(start: Long, end: Long) = Duration.ofMillis(end - start)
 
     /**
-     * Duration from [ago] to current [millis()][millis], so the precision is of milliseconds even if [unit] == [TimeUnit.NANOSECONDS]
+     * Duration from [ago], a time since the Unix epoch measured in [unit], to the current [millis()][millis],
+     * so the precision is of milliseconds even if [unit] is [TimeUnit.NANOSECONDS].
      *
-     * For nanosecond precision use [betweenNanos] with a proper start point in nanoseconds, or [fromSystemNanos] if you are measuring from [nanos]
+     * For nanosecond precision use [betweenNanos] with a proper start point in nanoseconds, or [fromSystemNanos] if you are measuring from [nanos].
      */
     fun from(ago: Long, unit: TimeUnit) = Duration.ofMillis(millis() - unit.toMillis(ago))
 
-    /** Duration from [ago] to current [millis()][millis] */
+    /**
+     * Duration from [ago], a time in milliseconds since the Unix epoch like [millis], to the current [millis()][millis].
+     */
     fun fromMillis(ago: Long) = Duration.ofMillis(millis() - ago)
 
-    /** Use this method only if [nanos] is extracted from [nanos()][me.carleslc.kotlin.extensions.time.nanos], otherwise resulting duration will be unexpected */
+    /**
+     * Duration from [nanos] to the current [nanos()][me.carleslc.kotlinextensions.time.nanos].
+     *
+     * Use this method only if [nanos] was taken from [nanos()][me.carleslc.kotlinextensions.time.nanos], otherwise the resulting duration will be unexpected.
+     */
     fun fromSystemNanos(nanos: Long): Duration = betweenNanos(nanos, nanos())
 
 }
 
+/**
+ * Runs the [block] and returns how long it took.
+ *
+ * ```kotlin
+ * val elapsed = measure { work() }
+ * ```
+ */
 inline fun measure(block: () -> Unit): Duration = measureNanoTime(block).nanoseconds
 
+/**
+ * Runs the [block] and returns how long it took and its result.
+ *
+ * ```kotlin
+ * val (elapsed, result) = measureAndReturn { compute() }
+ * ```
+ */
 inline fun <T> measureAndReturn(block: () -> T): Pair<Duration, T> {
     val start = System.nanoTime()
     val ret = block()
@@ -53,6 +98,17 @@ inline fun <T> measureAndReturn(block: () -> T): Pair<Duration, T> {
     return duration to ret
 }
 
+/**
+ * Runs the [block], prints how long it took in a human-readable way and returns its result.
+ *
+ * ```kotlin
+ * val result = measureAndPrint { compute() } // Prints a line like "1 second 250 milliseconds"
+ * ```
+ *
+ * See [humanize] for the parameters that format the duration.
+ *
+ * @param outputStream where to print the duration.
+ */
 inline fun <T> measureAndPrint(limit: TimeUnit = TimeUnit.NANOSECONDS,
                                formatter: TimeUnitFormatter = TimeUnitFormatter.LONG,
                                roundingLast: MathContext = MathContext(1),
@@ -65,6 +121,22 @@ inline fun <T> measureAndPrint(limit: TimeUnit = TimeUnit.NANOSECONDS,
     }
 }
 
+/**
+ * Human-readable text of this duration, from days to the [limit] unit, skipping the units that are zero.
+ * The sign of the duration is ignored.
+ *
+ * ```kotlin
+ * Duration.ofSeconds(3725).humanize()                                    // "1 hour 2 minutes 5 seconds"
+ * Duration.ofSeconds(3725).humanize(formatter = TimeUnitFormatter.SHORT) // "1 h 2 m 5 s"
+ * Duration.ofMillis(1500).humanize(limit = TimeUnit.SECONDS)             // "2 seconds"
+ * ```
+ *
+ * @param limit smallest unit to show. What is left of smaller units is rounded into this unit.
+ * @param formatter names of the units.
+ * @param roundingLast precision to round the last unit when [limit] is not [TimeUnit.NANOSECONDS].
+ * By default 1 significant digit, so 1.5 seconds are 2 seconds and 25 seconds are 30 seconds.
+ * @param transformation optional transformation of the resulting text.
+ */
 fun Duration.humanize(limit: TimeUnit = TimeUnit.NANOSECONDS, formatter: TimeUnitFormatter = TimeUnitFormatter.LONG, roundingLast: MathContext = MathContext(1), transformation: ((String) -> String)? = null): String {
     val builder = StringBuilder()
     var nanos = abs().toNanos()
