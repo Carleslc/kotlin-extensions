@@ -143,19 +143,25 @@ Extensions for arrays, a syntactic-sugar way to create literal arrays like `A[1,
 and methods to work with 2D arrays and matrices (2D arrays with fixed columns size) easier.
 
 ```kotlin
-val array = A[1, 2, 3]                  // arrayOf(1, 2, 3)
-val squares = 5.timesToArrayOf { it * it } // [0, 1, 4, 9, 16]
-array.swap(0, 2)                        // [3, 2, 1]
-array.shuffle()
-array.getRandom()
-arrayOf(1, null).anyNull()              // true
+val array = A[1, 2, 3]                     // arrayOf(1, 2, 3)
+5.timesToArrayOf { it * it }               // [0, 1, 4, 9, 16]
+array.swap(0, 2)                           // [3, 2, 1] (swaps in place and returns the same array)
+array.shuffle()                            // The same array with its elements in random order
+array.getRandom()                          // A random element of the array
+arrayOf(1, null).anyNull()                 // true
+arrayOf<Int?>(null, null).allNull()        // true
+emptyArray<Int>().isBlank()                // true (also for null arrays)
 
 val grid = matrix(2, 3) { row, col -> row * 3 + col } // [[0, 1, 2], [3, 4, 5]]
-grid.rowSize                            // 2
-grid.columnSize                         // 3
-grid.totalSize                          // 6
-grid.anyInner { it > 4 }                // true
-matrixOfNulls<String>(3, 3).allNull()   // true
+grid.rowSize                               // 2
+grid.columnSize                            // 3
+grid.totalSize                             // 6
+grid.rows                                  // 0..1
+grid.columns                               // 0..2
+grid.anyInner { it > 4 }                   // true
+grid.copy()                                // [[0, 1, 2], [3, 4, 5]] (a new matrix, independent of grid)
+matrixOf(2, 2, "-")                        // [["-", "-"], ["-", "-"]]
+matrixOfNulls<String>(3, 3).allNull()      // true
 ```
 
 ### Bytes
@@ -168,9 +174,12 @@ Inspired from [ktunits](https://github.com/sargunster/ktunits) library.
 ```kotlin
 1.KiB.toBytes            // 1024
 1.KB.toBytes             // 1000
+1.byte.toBits            // 8
 (1.GiB + 512.MiB).MiB    // 1536
+(2.MB * 3).MB            // 6
 1.MiB / 1.KiB            // 1024
-val (percent, usage) = getMemoryUsage() // 2 to "120 / 4096 MB in use (2%)"
+1023.B.KiB               // 0 (conversions to bigger units are truncated)
+val (percent, usage) = getMemoryUsage() // 2 to "120 / 4096 MB in use (2%)", the memory used by the JVM
 ```
 
 ### Collections
@@ -181,15 +190,19 @@ Extensions for collections, syntactic-sugar for list and set literals with `L[va
 ```kotlin
 val list = L[1, 2, 3]                     // listOf(1, 2, 3)
 val set = S[1, 2, 2]                      // setOf(1, 2)
-listOf("a", null, " ", "b").trim()        // [a, b]
+listOf("a", null, " ", "b").trim()        // [a, b] (without nulls and blank strings)
+listOf(1, null, 2).trimNulls()            // [1, 2]
 listOf(1, null, 2).countNulls()           // 1
 listOf(1, 2).combine(listOf("a", "b"))    // [(1, a), (1, b), (2, a), (2, b)]
+listOf(1, 2, 3, 4, 5).firstHalf()         // [1, 2]
+listOf(1, 2, 3, 4, 5).secondHalf()        // [3, 4, 5]
 listOf(1, 2, 3, 4, 5).split()             // ([1, 2], [3, 4, 5])
 listOf(listOf(1, 2), listOf(3)).concat()  // [1, 2, 3]
 listOf(1, 2, 3).init()                    // [1, 2]
+listOf(1, 2, 3).swapped(0, 2)             // [3, 2, 1] (a new list)
 3.timesToListOf { it * 2 }                // [0, 2, 4]
-randomIntList(5, bound = 10)              // 5 random numbers between 0 and 9
-uniqueRandoms(5, 1L..10L)                 // 5 distinct random numbers between 1 and 10
+randomIntList(5, bound = 10)              // 5 random numbers between 0 and 9, like [7, 0, 3, 3, 9]
+uniqueRandoms(5, 1L..10L)                 // 5 distinct random numbers between 1 and 10, like [4, 9, 1, 6, 2]
 ```
 
 ### Conversions
@@ -199,17 +212,19 @@ Extensions for conversions between basic types.
 
 ```kotlin
 "42".toIntOrDefault()       // 42
+"abc".toIntOrDefault()      // 0
 "abc".toIntOrDefault(-1)    // -1
-"abc".toIntOrRun { it.length } // 3
-"abc".toIntOrThrow { IllegalArgumentException("$this is not a number") }
+"abc".toIntOrNull()         // null
+"abc".toIntOrRun { it.length } // 3 (the block receives the string that could not be parsed)
+"abc".toIntOrThrow { IllegalArgumentException("$this is not a number") } // Throws IllegalArgumentException: abc is not a number
 "TRUE".toBooleanOrNull()    // true
-1.toBoolean()               // true
+1.toBoolean()               // true (any number other than 0)
 true.toInt()                // -1 (all bits set, so true.toInt().inv() is false.toInt())
 5.toBinaryString()          // "101"
 
 val any: Any? = "3.9"
 any.toInt()                 // 3
-any.toBoolean()             // false
+any.toBoolean()             // false (only "true", true and numbers other than 0 are true)
 ```
 
 ### Files
@@ -274,12 +289,17 @@ Extensions to ensure preconditions easily. They return the checked value, so the
 and they accept a custom message or exception and a block to run before failing.
 
 ```kotlin
-val age = input.require({ this >= 0 }, "Age cannot be negative")
-val name = nullableName.requireNotBlank("Name is required")
-val items = list.requireNotEmpty()
-val pair = list.requireSize(2)
-val id = id.requireNonDefault("Missing id") // Fails with 0
-val value = nullableValue.requireNotNull("Missing value") { log("Missing value") }
+25.require({ this >= 0 }, "Age cannot be negative")        // 25
+(-1).require({ this >= 0 }, "Age cannot be negative")      // Throws IllegalArgumentException: Age cannot be negative
+(-1).require({ this >= 0 }, IllegalStateException("Negative")) // Throws the given exception
+"Ada".requireNotBlank("Name is required")                 // "Ada"
+"  ".requireNotBlank("Name is required")                  // Throws IllegalArgumentException: Name is required
+listOf(1, 2).requireNotEmpty()                            // [1, 2]
+listOf(1, 2).requireSize(3)                               // Throws IllegalArgumentException: must be of size 3
+0.requireNonDefault("Missing id")                         // Throws IllegalArgumentException: Missing id
+
+val name: String? = null
+name.requireNotNull("Missing name") { log("Missing name") } // Calls log and then throws IllegalArgumentException: Missing name
 ```
 
 ### Ranges
@@ -300,23 +320,35 @@ Extensions to get the size of ranges, using a bigger type to avoid overflows.
 General purpose extensions and global methods that do not match any other package category.
 
 ```kotlin
-10 times { println("Hello $it") }
-3 * { println("Hi") }
+10 times { println("Hello $it") }        // Prints "Hello 0" to "Hello 9"
+3 * { println("Hi") }                    // Prints "Hi" 3 times
 
-nullable.letOrElse("default") { it.uppercase() }
-condition.letIfTrue { println("yes") }
-number.alsoIf({ this > 10 }) { println("$it is big") }
-value.println("value")                  // Prints "value = 42" and returns value
+val nullable: String? = "kotlin"
+nullable.letOrElse("default") { it.uppercase() } // "KOTLIN" ("default" if nullable is null)
+true.letIfTrue { println("yes") }        // Prints "yes" (only runs if the boolean is true)
+false.letIfTrue({ "yes" }, { "no" })     // "no"
+5.letIf({ this > 3 }, { it * 2 }, { it }) // 10 (2 would return 2)
+15.alsoIf({ this > 10 }) { println("$it is big") } // Prints "15 is big" and returns 15
+5 with { this * 2 }                      // 10
+42.println("value")                      // Prints "value = 42" and returns 42
 
 val sum = { a: Int, b: Int -> a + b }
-val three = sum.with(1, 2)              // () -> Int
-three()                                 // 3
-sum.collapseParams()(arrayOf(1, 2))     // 3
+val three = sum.with(1, 2)               // A function () -> Int that calls sum(1, 2)
+three()                                  // 3
+sum.collapseParams()(arrayOf(1, 2))      // 3 (sum with its params in an array)
+val minus = { a: Int, b: Int -> a - b }
+minus.flip()(1, 10)                      // 9 (minus(10, 1))
 val greet = { println("Hi") } butBefore { println("Hello") }
+greet()                                  // Prints "Hello" and then "Hi"
+({ 21 } andThen { this * 2 })()          // 42
 
-val result = Try { "42".toInt() }       // Either<Throwable, Int>
-FIXME("handle negative values")         // Throws an Error, like TODO()
+Try { "42".toInt() }                     // Either.Right(42)
+Try { "abc".toInt() }                    // Either.Left(NumberFormatException)
+FIXME("handle negative values")          // Throws Error: An operation needs a fix: handle negative values
 ```
+
+> `print` and `println` are extensions of any value, so inside a class `println("text")` calls `this.println("text")` and prints `text = ` followed by the object.
+> Call `kotlin.io.println("text")` there, or import only the extensions you need instead of `standard.*`.
 
 ### Strings
 `import me.carleslc.kotlinextensions.strings.*`
@@ -349,23 +381,47 @@ Extensions for timing, format and manage time or dates easily.
 Inspired from [kxdate](https://github.com/yole/kxdate) and [khronos](https://github.com/hotchemi/khronos) libraries.
 
 ```kotlin
-val start = 5.minutes.ago                 // LocalDateTime
-val deadline = 2 days fromNow             // LocalDateTime
-val period = 3.weeks                      // Period
-val duration = 90.seconds                 // Duration
-val nextMonth = 1.month + now()
-tomorrow().atTime(LocalTime.of(10, 0))
-now().isWeekend()
-LocalDate.of(2024, 1, 2).atTime(13.hours) // 2024-01-02T13:00
-"2024-03-15 12:30".parseDate(SimpleDateFormat("yyyy-MM-dd HH:mm"))
+// Durations and periods
+90.seconds                               // Duration.ofSeconds(90)
+2.hours + 30.minutes                     // Duration.ofMinutes(150)
+2.daysDuration                           // Duration.ofDays(2)
+3.weeks                                  // Period.ofWeeks(3)
+1.month + LocalDateTime.of(2024, 1, 31, 10, 0) // 2024-02-29T10:00
 
-val elapsed = measure { work() }          // Duration
-val (time, result) = measureAndReturn { compute() }
-val value = measureAndPrint { compute() } // Prints how long it took, like "1 second 250 milliseconds"
+// Relative to now
+5.minutes.ago                            // now() - 5 minutes, a LocalDateTime
+2 days fromNow                           // now() + 2 days, a LocalDateTime
+1.year.later                             // now() + 1 year, a LocalDateTime
+today()                                  // LocalDate.now()
+tomorrow()                               // today() + 1 day
+lastMonth()                              // today() - 1 month
+nextHour()                               // LocalTime.now() + 1 hour
 
-Duration.ofSeconds(3725).humanize()       // "1 hour 2 minutes 5 seconds"
+// Dates and times
+val saturday = LocalDateTime.of(2024, 1, 6, 12, 0)
+saturday.isSaturday()                    // true
+saturday.isWeekend()                     // true
+saturday.isWeekday()                     // false
+val (date, time) = saturday.destructured() // 2024-01-06 and 12:00
+date.atTime(13.hours)                    // 2024-01-06T13:00 (the duration is the time since midnight)
+LocalTime.of(1, 30).duration             // Duration.ofMinutes(90) (time since midnight)
+
+// Conversions
+"2024-03-15 12:30".parseDate(SimpleDateFormat("yyyy-MM-dd HH:mm")) // 2024-03-15T12:30
+LocalDateTime.of(2024, 3, 15, 12, 30).format(SimpleDateFormat("dd/MM/yyyy")) // "15/03/2024"
+LocalDateTime.of(2024, 3, 15, 12, 30).toDate() // java.util.Date of that instant in the default time zone
+Date().toLocalDateTime()                 // LocalDateTime of the current instant
+
+// Timing
+measure { work() }                       // Duration that work() took
+val (elapsed, result) = measureAndReturn { compute() } // Duration that compute() took and its result
+measureAndPrint { compute() }            // Prints how long it took, like "1 second 250 milliseconds", and returns the result
+Durations.between(1, 3, TimeUnit.SECONDS) // Duration.ofSeconds(2)
+
+// Human-readable durations
+Duration.ofSeconds(3725).humanize()      // "1 hour 2 minutes 5 seconds"
 Duration.ofSeconds(3725).humanize(formatter = TimeUnitFormatter.SHORT) // "1 h 2 m 5 s"
-Duration.ofMillis(1500).humanize(limit = TimeUnit.SECONDS) // "2 seconds"
+Duration.ofMillis(1500).humanize(limit = TimeUnit.SECONDS) // "2 seconds" (the last unit is rounded)
 ```
 
 ### Tuples
