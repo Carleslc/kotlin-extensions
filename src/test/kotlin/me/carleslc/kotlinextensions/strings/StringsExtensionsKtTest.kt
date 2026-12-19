@@ -3,7 +3,6 @@ package me.carleslc.kotlinextensions.strings
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import strings.*
 import java.lang.IllegalArgumentException
 import java.util.*
 

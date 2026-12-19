@@ -2,7 +2,7 @@
 
 package me.carleslc.kotlinextensions.map
 
-import strings.wrapString
+import me.carleslc.kotlinextensions.strings.wrapString
 import me.carleslc.kotlinextensions.tuples.joinToString
 
 object M {

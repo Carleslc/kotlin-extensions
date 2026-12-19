@@ -4,7 +4,7 @@ package me.carleslc.kotlinextensions.number
 
 import com.google.common.math.DoubleMath
 import com.google.common.math.LongMath
-import strings.toFixed
+import me.carleslc.kotlinextensions.strings.toFixed
 import java.math.BigDecimal
 import java.math.RoundingMode
 

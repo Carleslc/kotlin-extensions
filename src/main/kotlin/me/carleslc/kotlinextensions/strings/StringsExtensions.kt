@@ -1,6 +1,6 @@
 @file:Suppress("NOTHING_TO_INLINE")
 
-package strings
+package me.carleslc.kotlinextensions.strings
 
 import com.cesarferreira.pluralize.pluralize
 import com.cesarferreira.pluralize.singularize
