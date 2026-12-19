@@ -188,6 +188,38 @@
 				<artifactId>maven-surefire-plugin</artifactId>
 				<version>3.7.0</version>
 			</plugin>
+			<!-- Documentation: ./mvnw dokka:dokka generates target/dokka/index.html -->
+			<plugin>
+				<groupId>org.jetbrains.dokka</groupId>
+				<artifactId>dokka-maven-plugin</artifactId>
+				<version>2.3.1</version>
+				<configuration>
+					<moduleName>KotlinExtensions</moduleName>
+					<sourceDirectories>
+						<dir>${project.basedir}/src/main/kotlin</dir>
+					</sourceDirectories>
+					<includes>
+						<include>${project.basedir}/Module.md</include>
+					</includes>
+					<jdkVersion>8</jdkVersion>
+					<!-- Every public declaration must be documented -->
+					<reportUndocumented>true</reportUndocumented>
+					<failOnWarning>true</failOnWarning>
+					<skipEmptyPackages>true</skipEmptyPackages>
+					<sourceLinks>
+						<link>
+							<path>${project.basedir}/src/main/kotlin</path>
+							<url>https://github.com/Carleslc/kotlin-extensions/blob/master/src/main/kotlin</url>
+							<lineSuffix>#L</lineSuffix>
+						</link>
+					</sourceLinks>
+					<pluginsConfiguration>
+						<org.jetbrains.dokka.base.DokkaBase>
+							<footerMessage><![CDATA[<a href="https://github.com/Carleslc/kotlin-extensions">KotlinExtensions on GitHub</a>]]></footerMessage>
+						</org.jetbrains.dokka.base.DokkaBase>
+					</pluginsConfiguration>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
 

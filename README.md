@@ -115,6 +115,12 @@ import me.carleslc.kotlinextensions.standard.times
 import me.carleslc.kotlinextensions.standard.*
 ```
 
+## Documentation
+
+Every function is documented with KDoc: what it does, its parameters, what it returns, the exceptions it throws and examples. IDEs like IntelliJ IDEA show it while you write, from the sources jar that JitPack publishes with each version.
+
+Browse all the packages and functions in the [API reference](https://carleslc.me/kotlin-extensions/), generated with [Dokka](https://kotlinlang.org/docs/dokka-introduction.html) from the `master` branch.
+
 ## Packages available
 
 All packages are under `me.carleslc.kotlinextensions`.
@@ -445,15 +451,20 @@ Follow this rules when doing a pull request in order to be accepted:
 3. Ensure that your extensions/methods are general enough to be used in many different contexts.
 4. Be descriptive in the title and description of your pull request.
 5. Unit Test your code. There is a test class for every file of extensions in `src/test`, named like the file with the `KtTest` suffix.
+6. Document every public extension or method with [KDoc](https://kotlinlang.org/docs/kotlin-doc.html): what it does, its parameters and an example if it helps.
 
 You need JDK 17 or newer to build the project and run the tests. Maven is not needed, the project includes the Maven Wrapper:
 
 ```sh
 # Run tests
 ./mvnw test
+
+# Generate the documentation in target/dokka/index.html
+# It fails if a public declaration is not documented
+./mvnw dokka:dokka
 ```
 
-Tests also run automatically for every pull request.
+Tests and documentation also run automatically for every pull request.
 
 ## Optional Libraries
 
