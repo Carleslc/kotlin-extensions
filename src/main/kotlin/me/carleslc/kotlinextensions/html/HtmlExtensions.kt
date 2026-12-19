@@ -2,9 +2,6 @@
 
 package me.carleslc.kotlinextensions.html
 
-import me.carleslc.kotlinextensions.map.joinToString
-import me.carleslc.kotlinextensions.tuples.joinToString
-
 typealias Attributes = Map<String, String>
 
 inline fun attr(): Attributes = emptyMap()
@@ -15,7 +12,10 @@ inline fun attr(vararg attributes: Pair<String, String>): Attributes = mapOf(*at
 
 inline fun String.tag(tag: String) = "<$tag>$this</$tag>"
 
-inline fun String.tag(tag: String, attributes: Attributes) = "<$tag${ attributes.joinToString(separator = " ", prefix = " ", postfix = "", transform = { it.joinToString("=") }).trim() }>$this</$tag>"
+inline fun String.tag(tag: String, attributes: Attributes): String {
+    val attributesString = attributes.entries.joinToString("") { (name, value) -> " $name=\"${value.replace("\"", "&quot;")}\"" }
+    return "<$tag$attributesString>$this</$tag>"
+}
 
 inline fun String.h(size: Int = 1, attributes: Attributes = attr()) = tag("h$size", attributes)
 

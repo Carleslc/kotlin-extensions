@@ -17,7 +17,7 @@ inline fun Float.toFixed(digits: Int): String = toDouble().toFixed(digits)
 
 inline fun String?.isNotNullOrBlank() = !isNullOrBlank()
 
-inline fun <T> T.toStringTransform(transform: (T) -> String) = let(transform)
+inline fun <T : Any> T.toStringTransform(transform: (T) -> String) = let(transform)
 
 inline fun <T> T?.toStringTransform(nullString: String = null.toString(), transform: (T) -> String) =
     letOrElse(nullString, transform)

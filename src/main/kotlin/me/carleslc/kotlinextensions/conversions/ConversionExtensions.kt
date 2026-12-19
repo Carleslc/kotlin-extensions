@@ -27,8 +27,8 @@ inline fun Boolean.toDouble() = when (this) {
 inline fun Byte.toBoolean() = toLong().toBoolean()
 inline fun Boolean.toByte() = toLong().toByte()
 
-inline fun Short.toBoolean() = toLong().toShort()
-inline fun Boolean.toShort() = toLong().toByte()
+inline fun Short.toBoolean() = toLong().toBoolean()
+inline fun Boolean.toShort() = toLong().toShort()
 
 inline fun Int.toBoolean() = toLong().toBoolean()
 inline fun Boolean.toInt() = toLong().toInt()

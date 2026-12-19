@@ -71,7 +71,7 @@ fun Duration.humanize(limit: TimeUnit = TimeUnit.NANOSECONDS, formatter: TimeUni
     var finished = false
 
     fun intermediateAppend(threshold: Long, unit: TimeUnit) {
-        if (nanos > threshold) {
+        if (nanos >= threshold) {
             val value = if (threshold > 0.0) nanos / threshold else nanos
             builder.append(formatter.format(value, unit))
             nanos %= threshold
@@ -79,7 +79,7 @@ fun Duration.humanize(limit: TimeUnit = TimeUnit.NANOSECONDS, formatter: TimeUni
     }
 
     fun lastAppend(threshold: Long, unit: TimeUnit) {
-        if (nanos > threshold || builder.isEmpty()) {
+        if ((nanos > 0 && nanos >= threshold) || builder.isEmpty()) {
             val value = if (threshold > 0.0) nanos.roundDiv(threshold, roundingLast).toLong() else nanos
             builder.append(formatter.formatLast(value, unit))
         }

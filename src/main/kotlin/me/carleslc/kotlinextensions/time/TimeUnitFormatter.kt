@@ -5,7 +5,7 @@ import java.util.concurrent.TimeUnit
 open class TimeUnitFormatter protected constructor(val day: String,
                                                    val days: String = day,
                                                    val hour: String,
-                                                   val hours: String = day,
+                                                   val hours: String = hour,
                                                    val minute: String,
                                                    val minutes: String = minute,
                                                    val second: String,

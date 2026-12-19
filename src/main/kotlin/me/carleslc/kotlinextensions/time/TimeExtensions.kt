@@ -75,16 +75,11 @@ inline fun LocalDateTime.isWeekday() = !isWeekend()
 
 inline fun LocalDate.atTime(time: LocalDateTime): LocalDateTime = atTime(time.toLocalTime())
 
-inline fun LocalDate.atTime(duration: Duration): LocalDateTime {
-    val hours = duration.toHours()
-    val hour = maxOf(hours, 24).toInt()
-    var aux = duration.minusHours(hours)
-    val minutes = aux.toMinutes()
-    val minute = minutes.toInt()
-    aux = aux.minusMinutes(minutes)
-    val second = aux.seconds.toInt()
-    return atTime(hour, minute, second, aux.nano)
-}
+/**
+ * Date at the time of the given [duration] since midnight.
+ * Throws [java.time.DateTimeException] if the duration is negative or not less than a day.
+ */
+inline fun LocalDate.atTime(duration: Duration): LocalDateTime = atTime(LocalTime.ofNanoOfDay(duration.toNanos()))
 
 inline fun LocalTime.atDate(date: LocalDateTime): LocalDateTime = atDate(date.toLocalDate())
 

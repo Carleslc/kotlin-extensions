@@ -77,7 +77,7 @@ inline fun Number.isPowerOfTwo() = toLong().isPowerOfTwo()
 
 inline fun Number.isPrime() = LongMath.isPrime(toLong())
 
-inline fun Double.round(digits: Int = 2): String = toFixed(digits).trimEnd('0')
+inline fun Double.round(digits: Int = 2): String = toFixed(digits).let { if (digits > 0) it.trimEnd('0').trimEnd('.', ',') else it }
 inline fun Float.round(digits: Int = 2): String = toDouble().round(digits)
 
 inline fun Double.sin(): Double = Math.sin(this)

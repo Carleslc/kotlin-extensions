@@ -60,7 +60,7 @@ inline fun <reified T> matrixOf(rows: Int, cols: Int, init: T): Matrix<T> {
     return matrix(rows, cols) { _,_ -> init }
 }
 
-inline fun <reified T> matrixOfNulls(rows: Int, cols: Int): Matrix<T> = matrix(rows, cols) { _, _ -> null as T }
+inline fun <reified T> matrixOfNulls(rows: Int, cols: Int): Matrix<T?> = matrix<T?>(rows, cols) { _, _ -> null }
 
 inline fun <reified T> Array<Array<T>>.copy() = Array(size) { get(it).copyOf() }
 
