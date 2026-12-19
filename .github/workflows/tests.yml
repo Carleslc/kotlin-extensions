@@ -26,7 +26,12 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 8
+          java-version: 17 # As jitpack.yml
           cache: maven
-      - name: Build with JDK 8 without running the tests
+      - name: Build without running the tests
         run: ./mvnw -B clean install -DskipTests
+      - name: Check that classes are compiled for Java 8
+        run: |
+          versions=$(find target/classes -name '*.class' -exec javap -v {} + | grep 'major version' | sort -u)
+          echo "$versions"
+          [ "$versions" = "  major version: 52" ]

@@ -1,0 +1,3 @@
+# Kotlin 2.5 compiler needs JDK 17 or newer, the library is still compiled for Java 8
+jdk:
+  - openjdk17

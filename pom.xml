@@ -101,6 +101,13 @@
 						<goals>
 							<goal>compile</goal>
 						</goals>
+						<!-- Kotlin 2.5 compiler needs JDK 17, but the library must still work with Java 8 -->
+						<configuration>
+							<jvmTarget>1.8</jvmTarget>
+							<args>
+								<arg>-Xjdk-release=1.8</arg>
+							</args>
+						</configuration>
 					</execution>
 					<execution>
 						<id>test-compile</id>
