@@ -28,6 +28,14 @@ class TimingExtensionsKtTest {
     }
 
     @Test
+    fun `durations between large timestamps preserve the difference`() {
+        assertEquals(Duration.ofDays(1), Durations.between(110_000, 110_001, TimeUnit.DAYS))
+        assertEquals(Duration.ofSeconds(-1), Durations.between(Long.MAX_VALUE, Long.MAX_VALUE - 1, TimeUnit.SECONDS))
+        assertEquals(Duration.ofMillis(Long.MAX_VALUE).plusMillis(1), Durations.betweenMillis(-1, Long.MAX_VALUE))
+        assertEquals(Duration.ofNanos(Long.MAX_VALUE).plusNanos(1), Durations.betweenNanos(-1, Long.MAX_VALUE))
+    }
+
+    @Test
     fun `durations from an instant until now`() {
         val oneSecondAgo = System.currentTimeMillis() - 1000
 
