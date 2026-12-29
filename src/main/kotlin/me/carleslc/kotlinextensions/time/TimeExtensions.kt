@@ -4,6 +4,7 @@ package me.carleslc.kotlinextensions.time
 
 import java.text.SimpleDateFormat
 import java.time.*
+import java.time.temporal.ChronoUnit
 import java.util.Date
 
 /** Marker for dates in the past, like `5 minutes ago`. */
@@ -301,7 +302,7 @@ inline val Long.nanoseconds: Duration get() = run(Duration::ofNanos)
 inline val Long.nanosecond: Duration get() = nanoseconds
 
 /** Duration of this number of microseconds. */
-inline val Long.microseconds: Duration get() = Duration.ofNanos(this * 1000L)
+inline val Long.microseconds: Duration get() = Duration.of(this, ChronoUnit.MICROS)
 
 /** Duration of this number of microseconds. The same as [microseconds]. */
 inline val Long.microsecond: Duration get() = microseconds
@@ -331,13 +332,13 @@ inline val Long.hours: Duration get() = run(Duration::ofHours)
 inline val Long.hour: Duration get() = hours
 
 /** Duration of this number of days of 24 hours, as a [Duration]. Use [days] for a [Period]. */
-inline val Long.daysDuration: Duration get() = toInt().daysDuration
+inline val Long.daysDuration: Duration get() = Duration.ofDays(this)
 
 /** Duration of this number of daysDuration. The same as [daysDuration]. */
 inline val Long.dayDuration: Duration get() = daysDuration
 
 /** Duration of this number of weeks of 7 days of 24 hours, as a [Duration]. Use [weeks] for a [Period]. */
-inline val Long.weeksDuration: Duration get() = toInt().weeksDuration
+inline val Long.weeksDuration: Duration get() = Duration.ofDays(Math.multiplyExact(this, 7L))
 
 /** Duration of this number of weeksDuration. The same as [weeksDuration]. */
 inline val Long.weekDuration: Duration get() = weeksDuration
@@ -421,13 +422,13 @@ inline val Int.hour: Duration get() = hours
  * 2.daysDuration // Duration.ofDays(2)
  * ```
  */
-inline val Int.daysDuration: Duration get() = (24 * this).hours
+inline val Int.daysDuration: Duration get() = toLong().daysDuration
 
 /** Duration of this number of daysDuration. The same as [daysDuration]. */
 inline val Int.dayDuration: Duration get() = daysDuration
 
 /** Duration of this number of weeks of 7 days of 24 hours, as a [Duration]. Use [weeks] for a [Period]. */
-inline val Int.weeksDuration: Duration get() = (24 * 7 * this).hours
+inline val Int.weeksDuration: Duration get() = toLong().weeksDuration
 
 /** Duration of this number of weeksDuration. The same as [weeksDuration]. */
 inline val Int.weekDuration: Duration get() = weeksDuration

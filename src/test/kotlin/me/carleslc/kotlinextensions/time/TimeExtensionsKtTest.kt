@@ -10,6 +10,16 @@ class TimeExtensionsKtTest {
 
     private val utc = ZoneOffset.UTC
 
+    @Test
+    fun `large duration counts retain their units`() {
+        assertEquals(Duration.ofDays(Int.MAX_VALUE.toLong()), Int.MAX_VALUE.daysDuration)
+        assertEquals(Duration.ofDays(7L * Int.MIN_VALUE), Int.MIN_VALUE.weeksDuration)
+        val count = 4_294_967_296L
+        assertEquals(Duration.ofDays(count), count.daysDuration)
+        assertEquals(Duration.ofDays(count * 7), count.weeksDuration)
+        assertEquals(Duration.ofSeconds(10_000_000_000), 10_000_000_000_000_000L.microseconds)
+    }
+
     /** Asserts that [actual] equals [expected] applied to the value of [clock] before or after calling [actual]. */
     private fun <T> assertRelativeTo(clock: () -> T, expected: (T) -> Any, actual: () -> Any) {
         val before = clock()
