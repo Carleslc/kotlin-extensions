@@ -156,8 +156,8 @@ fun Duration.humanize(limit: TimeUnit = TimeUnit.NANOSECONDS, formatter: TimeUni
     }
 
     fun lastAppend(threshold: Long, unit: TimeUnit) {
-        if ((nanos > 0 && nanos >= threshold) || builder.isEmpty()) {
-            val value = if (threshold > 0.0) nanos.roundDiv(threshold, roundingLast).toLong() else nanos
+        val value = if (threshold > 0) nanos.roundDiv(threshold, roundingLast).toLong() else nanos
+        if (value > 0 || builder.isEmpty()) {
             builder.append(formatter.formatLast(value, unit))
         }
         finished = true
