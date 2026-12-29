@@ -41,17 +41,22 @@ object Durations {
      * Durations.between(1, 3, TimeUnit.SECONDS) // Duration.ofSeconds(2)
      * ```
      */
-    fun between(start: Long, end: Long, unit: TimeUnit) = betweenNanos(unit.toNanos(start), unit.toNanos(end))
+    fun between(start: Long, end: Long, unit: TimeUnit): Duration = when (unit) {
+        TimeUnit.NANOSECONDS -> betweenNanos(start, end)
+        TimeUnit.MICROSECONDS -> end.microseconds.minus(start.microseconds)
+        TimeUnit.MILLISECONDS -> betweenMillis(start, end)
+        else -> Duration.ofSeconds(Math.multiplyExact(Math.subtractExact(end, start), unit.toSeconds(1)))
+    }
 
     /**
      * Duration from [start] to [end], both in nanoseconds.
      */
-    fun betweenNanos(start: Long, end: Long) = Duration.ofNanos(end - start)
+    fun betweenNanos(start: Long, end: Long): Duration = Duration.ofNanos(end).minusNanos(start)
 
     /**
      * Duration from [start] to [end], both in milliseconds.
      */
-    fun betweenMillis(start: Long, end: Long) = Duration.ofMillis(end - start)
+    fun betweenMillis(start: Long, end: Long): Duration = Duration.ofMillis(end).minusMillis(start)
 
     /**
      * Duration from [ago], a time since the Unix epoch measured in [unit], to the current [millis()][millis],
@@ -151,8 +156,8 @@ fun Duration.humanize(limit: TimeUnit = TimeUnit.NANOSECONDS, formatter: TimeUni
     }
 
     fun lastAppend(threshold: Long, unit: TimeUnit) {
-        if ((nanos > 0 && nanos >= threshold) || builder.isEmpty()) {
-            val value = if (threshold > 0.0) nanos.roundDiv(threshold, roundingLast).toLong() else nanos
+        val value = if (threshold > 0) nanos.roundDiv(threshold, roundingLast).toLong() else nanos
+        if (value > 0 || builder.isEmpty()) {
             builder.append(formatter.formatLast(value, unit))
         }
         finished = true
